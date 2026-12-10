@@ -1,5 +1,4 @@
 
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,91 +8,90 @@ void main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  runApp(const KronosPro());
+  runApp(const KronosApp());
 }
 
-const bg = Color(0xFF10151D);
-const screen = Color(0xFF202A36);
-const gold = Color(0xFFD6AE55);
-const blue = Color(0xFF287EAA);
+const bg = Color(0xFF17191E);
+const panel = Color(0xFF292B31);
+const line = Color(0xFF62BFFF);
+const cyan = Color(0xFF00BDF2);
 
-class KronosPro extends StatelessWidget {
-  const KronosPro({super.key});
+class Sound {
+  String name;
+  String type;
+  String bank;
+  String number;
+  String description;
+  Color color;
+
+  Sound(this.name, this.type, this.bank, this.number,
+      this.description, this.color);
+
+  Sound duplicate() => Sound(
+    name, type, bank, number, description, color,
+  );
+}
+
+class KronosApp extends StatelessWidget {
+  const KronosApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(),
-      home: const KronosScreen(),
+      home: const KronosHome(),
     );
   }
 }
 
-class KronosScreen extends StatefulWidget {
-  const KronosScreen({super.key});
+class KronosHome extends StatefulWidget {
+  const KronosHome({super.key});
 
   @override
-  State<KronosScreen> createState() => _KronosScreenState();
+  State<KronosHome> createState() => _KronosHomeState();
 }
 
-class _KronosScreenState extends State<KronosScreen> {
+class _KronosHomeState extends State<KronosHome> {
   String language = 'ar';
-  String page = 'SET LIST';
-  int bank = 0;
-  int pageNumber = 1;
-  int selectedPad = 0;
+  int slots = 16;
+  int sourcePage = 1;
+  int targetPage = 1;
+  int selectedSource = 37;
+  int selectedTarget = -1;
 
-  final List<String> pages = [
-    'SET LIST',
-    'PROGRAM',
-    'COMBI',
-    'DRUM KIT',
-    'WAVE SEQ',
-    'SOURCE',
-    'TARGET',
+  final List<Color> colors = const [
+    Color(0xFF50AFA0),
+    Color(0xFFBD557C),
+    Color(0xFF2584D9),
+    Color(0xFF426DA8),
+    Color(0xFFDB674D),
+    Color(0xFF91B900),
+    Color(0xFF087ED5),
+    Color(0xFFB64E2E),
+    Color(0xFF718C19),
   ];
 
-  final List<String> setLists = [
-    'LIVE SHOW',
-    'IRAQI MUSIC',
-    'KURDISH',
-    'ARABIC',
-    'STRINGS',
-    'PIANO',
-    'ORIENTAL',
-    'FAVORITES',
-    'PARTY',
-    'CLASSIC',
-    'DANCE',
-    'CUSTOM SET',
-    'BANK 13',
-    'BANK 14',
-    'BANK 15',
-    'BANK 16',
+  late final List<Sound> source = [
+    Sound('SHNALU IZAT', 'CMB', 'I-F', '094', 'SHNALU IZAT', colors[0]),
+    Sound('TG paX4', 'PRG', 'I-D', '055', 'TH TUNSII', colors[0]),
+    Sound('Live Duzala', 'CMB', 'I-F', '022', 'DUZ PILAD', colors[1]),
+    Sound('DUDELF', 'CMB', 'U-E', '089', 'DUDELF', colors[1]),
+    Sound('Naji Blur', 'PRG', 'U-E', '068', 'FLUTEB82', colors[0]),
+    Sound('TAMBOR:IZATALSHARQY', 'CMB', 'I-D', '053', 'TAMBOR', colors[0]),
+    Sound('DUDEL', 'PRG', 'U-FF', '068', 'DUDEL', colors[1]),
+    Sound('NEWW MIDWIZ', 'CMB', 'I-E', '059', 'NEWW REZA TT33', colors[1]),
+    Sound('NURA UNISON', 'PRG', 'U-CC', '117', 'NURA UNISON', colors[2]),
+    Sound('GITOR-MIRO', 'PRG', 'U-B', '030', 'FE-EXI', colors[2]),
+    Sound('YAMHA SAXEPHON', 'PRG', 'U-GG', '123', 'YAMHA SAXEPHON', colors[2]),
+    Sound('KORD ARABI', 'CMB', 'U-F', '116', 'GETAR', colors[2]),
+    Sound('G HHHH', 'CMB', 'I-A', '111', 'OrhiMF MS20EXi', colors[3]),
+    Sound('Distroo MIRANI', 'CMB', 'I-A', '123', 'Distroo Mon + FE-EXI', colors[2]),
+    Sound('Abdul wahid', 'PRG', 'I-C', '010', 'NURA 64 STRINGPWM', colors[2]),
+    Sound('BRASS', 'CMB', 'U-C', '000', 'BRASS', colors[2]),
   ];
 
-  final List<String> programs = [
-    'Concert Grand',
-    'Warm Piano',
-    'Grand Piano',
-    'Vintage EP',
-    'Stage Piano',
-    'Bright Piano',
-    'Soft Strings',
-    'Violin Solo',
-    'Cello Ensemble',
-    'Orchestra',
-    'Synth Lead',
-    'Analog Pad',
-    'Arabic Lead',
-    'Kaman',
-    'Kanun',
-    'Accordion',
-  ];
-
-  final List<String> targetSounds = [];
-  final Set<int> selectedSounds = {};
+  final List<Sound> target = [];
 
   String tr(String ar, String de, String en) {
     if (language == 'de') return de;
@@ -101,174 +99,299 @@ class _KronosScreenState extends State<KronosScreen> {
     return ar;
   }
 
-  List<String> currentSounds() {
-    if (page == 'SET LIST') return setLists;
-    if (page == 'COMBI') {
-      return [
-        'Live Orchestra',
-        'Arabic Ensemble',
-        'Kurdish Live',
-        'Strings Layer',
-        'Piano + Pad',
-        'Dance Combi',
-        'Classic Brass',
-        'Soft Ensemble',
-        'Grand Layer',
-        'Stage Combi',
-        'Oriental Mix',
-        'Live Band',
-      ];
-    }
-    if (page == 'DRUM KIT') {
-      return [
-        'Standard Kit',
-        'Studio Kit',
-        'Jazz Kit',
-        'Rock Kit',
-        'Arabic Kit',
-        'Kurdish Kit',
-        'Percussion',
-        'Electronic Kit',
-      ];
-    }
-    if (page == 'WAVE SEQ') {
-      return [
-        'Wave Sequence 1',
-        'Wave Sequence 2',
-        'Ambient Waves',
-        'Motion Sequence',
-        'Classic Waves',
-        'Soft Motion',
-      ];
-    }
-    if (page == 'TARGET') return targetSounds;
-    if (page == 'SOURCE') return programs;
-    return programs;
-  }
-
-  Color padColor(int i) {
-    const colors = [
-      Color(0xFF345D83),
-      Color(0xFF80523C),
-      Color(0xFF426B58),
-      Color(0xFF704B79),
-      Color(0xFF806C36),
-      Color(0xFF3B7180),
-      Color(0xFF754B50),
-      Color(0xFF52617D),
-    ];
-    return colors[i % colors.length];
-  }
-
-  void changePage(String value) {
-    setState(() {
-      page = value;
-      selectedSounds.clear();
-      pageNumber = 1;
-    });
-  }
-
-  void copySounds() {
-    setState(() {
-      for (final index in selectedSounds) {
-        if (index < programs.length &&
-            !targetSounds.contains(programs[index])) {
-          targetSounds.add(programs[index]);
-        }
-      }
-      selectedSounds.clear();
-    });
-  }
-
-  Widget metalButton(
-    String text,
-    VoidCallback action, {
-    Color color = const Color(0xFF354454),
-  }) {
+  Widget button(String text, VoidCallback action,
+      {Color color = const Color(0xFF263F5C)}) {
     return Padding(
-      padding: const EdgeInsets.all(3),
-      child: ElevatedButton(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: OutlinedButton(
         onPressed: action,
-        style: ElevatedButton.styleFrom(
+        style: OutlinedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
-          side: const BorderSide(color: Colors.white24),
+          side: const BorderSide(color: Color(0xFF6D9CC2)),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          minimumSize: const Size(0, 27),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 13,
-            vertical: 12,
+        ),
+        child: Text(text, style: const TextStyle(fontSize: 10)),
+      ),
+    );
+  }
+
+  Widget topBar() {
+    return Container(
+      height: 34,
+      color: const Color(0xFF202C3A),
+      child: Row(
+        children: [
+          const SizedBox(width: 8),
+          const Icon(Icons.piano, color: cyan, size: 20),
+          const SizedBox(width: 7),
+          const Text(
+            'Kronos Manager Pro',
+            style: TextStyle(
+              color: cyan,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const Spacer(),
+          const Text(
+            'KRONOS • KRONOS X • KRONOS 2',
+            style: TextStyle(fontSize: 9, color: Colors.white70),
+          ),
+          const SizedBox(width: 8),
+          DropdownButton<String>(
+            value: language,
+            dropdownColor: panel,
+            underline: const SizedBox(),
+            style: const TextStyle(fontSize: 10, color: Colors.white),
+            items: const [
+              DropdownMenuItem(value: 'ar', child: Text('عربي')),
+              DropdownMenuItem(value: 'en', child: Text('English')),
+              DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+            ],
+            onChanged: (v) {
+              if (v != null) setState(() => language = v);
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget toolbar() {
+    final labels = [
+      tr('فتح المصدر', 'Quelle öffnen', 'Open Source'),
+      tr('فتح الهدف', 'Ziel öffnen', 'Open Target'),
+      tr('سيت جديد فارغ', 'Neues Set', 'New Empty Set'),
+      'PCG',
+      tr('خريطة كومبي', 'Combi Map', 'Combi Map'),
+      tr('العينات', 'Samples', 'Samples'),
+    ];
+
+    return Container(
+      height: 32,
+      color: const Color(0xFF102B48),
+      child: Row(
+        children: [
+          for (final label in labels)
+            button(label, () {
+              if (label == 'PCG') {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('PCG reader is not connected yet'),
+                  ),
+                );
+              }
+            }),
+          const Spacer(),
+          button('16 Slots', () => setState(() => slots = 16),
+              color: slots == 16 ? const Color(0xFF806D37) : panel),
+          button('8 Slots', () => setState(() => slots = 8),
+              color: slots == 8 ? const Color(0xFF806D37) : panel),
+          button('4 Slots', () => setState(() => slots = 4),
+              color: slots == 4 ? const Color(0xFF806D37) : panel),
+          const SizedBox(width: 5),
+        ],
+      ),
+    );
+  }
+
+  Widget soundCard(Sound sound, int index, bool isSource) {
+    final selected = isSource
+        ? selectedSource == index
+        : selectedTarget == index;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (isSource) {
+            selectedSource = index;
+          } else {
+            selectedTarget = index;
+          }
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        decoration: BoxDecoration(
+          color: sound.color,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: selected ? Colors.white : Colors.black54,
+            width: selected ? 2 : 1,
           ),
         ),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: 190,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '${index + 32}',
+                  style: const TextStyle(fontSize: 9, color: Colors.white),
+                ),
+                Text(
+                  sound.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  '${sound.type} ${sound.bank} ${sound.number}',
+                  style: const TextStyle(fontSize: 9, color: Colors.white),
+                ),
+                Text(
+                  sound.description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 9, color: Colors.white),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget soundPad(String name, int index) {
-    final active = selectedPad == index;
-    final checked = selectedSounds.contains(index);
+  Widget selectedStrip(List<Sound> items, int selected, bool isSource) {
+    final sound = selected >= 0 && selected < items.length
+        ? items[selected]
+        : null;
 
-    return InkWell(
-      onTap: () {
-        setState(() {
-          selectedPad = index;
-          if (page == 'SOURCE') {
-            if (checked) {
-              selectedSounds.remove(index);
-            } else {
-              selectedSounds.add(index);
-            }
-          }
-        });
-      },
+    return Container(
+      height: 24,
+      margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.centerLeft,
+      color: const Color(0xFFE0E45A),
+      child: Text(
+        sound == null
+            ? tr('اختر صوتاً من القائمة', 'Sound auswählen', 'Select a sound')
+            : '${selected + 32}  ${sound.name} / ${sound.type} ${sound.bank} ${sound.number}  ${sound.description}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Color(0xFF222222),
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget soundPanel({
+    required String title,
+    required List<Sound> items,
+    required bool isSource,
+  }) {
+    final selected = isSource ? selectedSource : selectedTarget;
+    final page = isSource ? sourcePage : targetPage;
+    final count = slots;
+    final visible = items.take(count).toList();
+
+    return Expanded(
       child: Container(
-        alignment: Alignment.center,
-        margin: const EdgeInsets.all(4),
+        margin: const EdgeInsets.fromLTRB(5, 3, 5, 3),
         decoration: BoxDecoration(
-          color: checked
-              ? const Color(0xFF168BC0)
-              : padColor(index),
-          border: Border.all(
-            color: active ? gold : Colors.white24,
-            width: active ? 2 : 1,
-          ),
+          color: panel,
+          border: Border.all(color: line, width: 1),
           borderRadius: BorderRadius.circular(5),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              checked ? blue : padColor(index),
-              const Color(0xFF182330),
-            ],
-          ),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              '${index + 1 + ((pageNumber - 1) * 16)}',
-              style: const TextStyle(
-                color: gold,
-                fontSize: 10,
+            SizedBox(
+              height: 23,
+              child: Row(
+                children: [
+                  const SizedBox(width: 6),
+                  const Icon(Icons.play_arrow, size: 15, color: line),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    isSource
+                        ? tr('المصدر', 'Quelle', 'SOURCE')
+                        : tr('الهدف', 'Ziel', 'TARGET'),
+                    style: const TextStyle(color: line, fontSize: 10),
+                  ),
+                  const SizedBox(width: 8),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+            selectedStrip(items, selected, isSource),
+            Expanded(
+              child: GridView.builder(
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(4),
+                itemCount: count,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  crossAxisSpacing: 4,
+                  mainAxisSpacing: 4,
+                  childAspectRatio: count == 16 ? 2.5 : 3.5,
+                ),
+                itemBuilder: (context, index) {
+                  if (index >= visible.length) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF303238),
+                        border: Border.all(color: Colors.white12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    );
+                  }
+                  return soundCard(visible[index], index, isSource);
+                },
+              ),
+            ),
+            SizedBox(
+              height: 27,
+              child: Row(
+                children: [
+                  button('◀', () {
+                    setState(() {
+                      if (isSource && sourcePage > 1) sourcePage--;
+                      if (!isSource && targetPage > 1) targetPage--;
+                    });
+                  }),
+                  Text(
+                    '${(page - 1) * 16}-${(page * 16) - 1}',
+                    style: const TextStyle(fontSize: 9, color: Colors.white),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${tr('صفحة', 'Seite', 'Page')} $page / 1024',
+                    style: const TextStyle(fontSize: 9, color: Colors.white70),
+                  ),
+                  const Spacer(),
+                  button('▶', () {
+                    setState(() {
+                      if (isSource && sourcePage < 1024) sourcePage++;
+                      if (!isSource && targetPage < 1024) targetPage++;
+                    });
+                  }),
+                ],
               ),
             ),
           ],
@@ -277,305 +400,64 @@ class _KronosScreenState extends State<KronosScreen> {
     );
   }
 
-  Widget mainContent() {
-    final items = currentSounds();
+  void copySelected() {
+    if (selectedSource < 0 || selectedSource >= source.length) return;
+    setState(() {
+      target.add(source[selectedSource].duplicate());
+      selectedTarget = target.length - 1;
+    });
+  }
 
-    if (page == 'SOURCE' || page == 'TARGET') {
-      return Row(
+  Widget bottomBar() {
+    return Container(
+      height: 34,
+      color: const Color(0xFF101A27),
+      child: Row(
         children: [
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.all(5),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: screen,
-                border: Border.all(color: gold),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    tr('السيت المصدر', 'Quell-Set', 'SOURCE SET'),
-                    style: const TextStyle(
-                      color: gold,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Expanded(
-                    child: GridView.builder(
-                      itemCount: programs.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        childAspectRatio: 2.4,
-                      ),
-                      itemBuilder: (_, i) =>
-                          soundPad(programs[i], i),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          button(tr('تشغيل', 'Play', 'Play'), () {}, color: cyan),
+          button(tr('تحرير', 'Bearbeiten', 'Edit'), () {}),
+          button(tr('نسخ إلى الهدف ↓', 'Zum Ziel kopieren ↓', 'Copy to Target ↓'),
+              copySelected, color: const Color(0xFF087FC5)),
+          button(tr('حذف من الهدف', 'Aus Ziel löschen', 'Delete Target'), () {
+            if (selectedTarget >= 0 && selectedTarget < target.length) {
+              setState(() {
+                target.removeAt(selectedTarget);
+                selectedTarget = -1;
+              });
+            }
+          }),
+          const Spacer(),
+          Text(
+            'PCG: 1  •  KSC: 2  •  KMP: 86  •  KSF: 1572',
+            style: const TextStyle(fontSize: 9, color: Colors.white70),
           ),
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.all(5),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: screen,
-                border: Border.all(color: gold),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    tr('السيت الهدف', 'Ziel-Set', 'TARGET SET'),
-                    style: const TextStyle(
-                      color: gold,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Expanded(
-                    child: GridView.builder(
-                      itemCount: targetSounds.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        childAspectRatio: 2.4,
-                      ),
-                      itemBuilder: (_, i) =>
-                          soundPad(targetSounds[i], i),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const SizedBox(width: 8),
         ],
-      );
-    }
-
-    return GridView.builder(
-      padding: const EdgeInsets.all(10),
-      itemCount: items.length,
-      gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        childAspectRatio: 2.6,
-        crossAxisSpacing: 5,
-        mainAxisSpacing: 5,
       ),
-      itemBuilder: (_, i) => soundPad(items[i], i),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: language == 'ar'
-          ? TextDirection.rtl
-          : TextDirection.ltr,
-      child: Scaffold(
-        backgroundColor: bg,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Container(
-                height: 53,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xFF3B4B5B),
-                      Color(0xFF151D27),
-                    ],
-                  ),
-                  border: Border(
-                    bottom: BorderSide(color: gold),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 12),
-                    const Icon(
-                      Icons.piano,
-                      color: gold,
-                      size: 28,
-                    ),
-                    const SizedBox(width: 10),
-                    const Text(
-                      'KRONOS MANAGER PRO',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'KRONOS / KRONOS X / KRONOS 2',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(.65),
-                        fontSize: 10,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    DropdownButton<String>(
-                      value: language,
-                      dropdownColor: screen,
-                      underline: const SizedBox(),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'ar',
-                          child: Text('العربية'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'de',
-                          child: Text('Deutsch'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'en',
-                          child: Text('English'),
-                        ),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) {
-                          setState(() => language = v);
-                        }
-                      },
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                ),
-              ),
-
-              Container(
-                height: 47,
-                color: const Color(0xFF1A2532),
-                child: Row(
-                  children: pages.map((p) {
-                    final active = page == p;
-                    return Expanded(
-                      child: InkWell(
-                        onTap: () => changePage(p),
-                        child: Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? const Color(0xFF31536B)
-                                : Colors.transparent,
-                            border: Border(
-                              bottom: BorderSide(
-                                color: active ? gold : Colors.transparent,
-                                width: 3,
-                              ),
-                              right: const BorderSide(
-                                color: Colors.white10,
-                              ),
-                            ),
-                          ),
-                          child: FittedBox(
-                            child: Text(
-                              p,
-                              style: TextStyle(
-                                color: active ? gold : Colors.white70,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              Container(
-                height: 42,
-                color: const Color(0xFF293747),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  children: [
-                    Text(
-                      page,
-                      style: const TextStyle(
-                        color: gold,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    metalButton(
-                      'BANK ${bank + 1}',
-                      () => setState(() => bank = (bank + 1) % 16),
-                    ),
-                    metalButton(
-                      'PAGE -',
-                      () => setState(() {
-                        if (pageNumber > 1) pageNumber--;
-                      }),
-                    ),
-                    metalButton(
-                      'PAGE $pageNumber',
-                      () {},
-                      color: const Color(0xFF805F29),
-                    ),
-                    metalButton(
-                      'PAGE +',
-                      () => setState(() => pageNumber++),
-                    ),
-                  ],
-                ),
-              ),
-
-              Expanded(child: mainContent()),
-
-              Container(
-                height: 48,
-                color: const Color(0xFF121B26),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 8),
-                    metalButton(
-                      tr('فتح ملف', 'Datei öffnen', 'Open File'),
-                      () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              tr(
-                                'قارئ ملفات Kronos قيد التطوير',
-                                'Kronos-Dateileser in Entwicklung',
-                                'Kronos file reader is in development',
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    metalButton(
-                      tr('نسخ المحدد', 'Auswahl kopieren', 'Copy Selected'),
-                      copySounds,
-                      color: blue,
-                    ),
-                    metalButton(
-                      tr('مسح الهدف', 'Ziel leeren', 'Clear Target'),
-                      () => setState(() => targetSounds.clear()),
-                    ),
-                    const Spacer(),
-                    Text(
-                      tr(
-                        'واجهة إدارة السيتات',
-                        'Set-Verwaltung',
-                        'SET MANAGER',
-                      ),
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    return Scaffold(
+      backgroundColor: bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            topBar(),
+            toolbar(),
+            soundPanel(
+              title: 'Set List P0: Play  •  SOURCE',
+              items: source,
+              isSource: true,
+            ),
+            soundPanel(
+              title: 'Set List P0: Play  •  TARGET',
+              items: target,
+              isSource: false,
+            ),
+            bottomBar(),
+          ],
         ),
       ),
     );
