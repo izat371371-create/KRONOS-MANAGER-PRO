@@ -177,7 +177,9 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     setState(() {
-      final current = colors.indexOf(list[index].color);
+      final current = colors.indexWhere(
+  (c) => c.value == list[index].color.value,
+);
       list[index].color =
           colors[(current + 1) % colors.length];
     });
