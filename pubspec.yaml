@@ -1,8 +1,7 @@
-
 name: kronos_manager_pro
-description: KRONOS MANAGER PRO
+description: KRONOS MANAGER PRO mobile app
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+5
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -10,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  file_picker: ^10.3.10
 
 dev_dependencies:
   flutter_test:
